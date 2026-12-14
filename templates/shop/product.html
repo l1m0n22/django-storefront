@@ -1,0 +1,66 @@
+{% extends "shop/base.html" %}
+{% load shop_extras %}
+{% block title %}{{ product.name }} — {{ request.store.name }}{% endblock %}
+{% block content %}
+<div class="wrap section">
+  <div class="crumbs">
+    <a href="{% url 'shop:store_home' request.store.slug %}">Главная</a> /
+    <a href="{% url 'shop:catalog' request.store.slug %}?cat={{ product.category.slug }}">{{ product.category.name }}</a> /
+    {{ product.name }}
+  </div>
+
+  <div class="pdp">
+    <div class="pdp__media">
+      {% if product.image %}<img src="{{ product.image.url }}" alt="{{ product.name }}">
+      {% else %}<div class="ph ph--big" style="--h: {{ product.hue }}"><span class="ph__brand">{{ product.brand|default:product.name }}</span><span class="ph__name">{{ product.name }}</span></div>{% endif %}
+    </div>
+
+    <div class="pdp__info">
+      {% if product.brand %}<div class="card__brand">{{ product.brand }}</div>{% endif %}
+      <h1>{{ product.name }}</h1>
+      <div class="price price--big">
+        <span class="price__now">{{ product.price|rub }}</span>
+        {% if product.old_price %}<s class="price__old">{{ product.old_price|rub }}</s><span class="tag tag--sale">−{{ product.discount_percent }}%</span>{% endif %}
+      </div>
+      <p class="stock {% if product.stock < 5 %}stock--low{% endif %}">
+        {% if product.stock == 0 %}Нет в наличии{% elif product.stock < 5 %}Осталось {{ product.stock }} шт.{% else %}В наличии{% endif %}
+      </p>
+
+      <form method="post" action="{% url 'shop:cart_add' request.store.slug product.id %}" class="buy" data-cart>
+        {% csrf_token %}
+        {% if product.size_list %}
+          <div class="sizes">
+            <h4>Размер</h4>
+            {% for s in product.size_list %}
+              <label class="size"><input type="radio" name="size" value="{{ s }}" required><span>{{ s }}</span></label>
+            {% endfor %}
+          </div>
+        {% endif %}
+        <div class="buy__row">
+          <input type="number" name="qty" value="1" min="1" max="{{ product.stock }}" class="qty" aria-label="Количество">
+          <button class="btn btn--lg" {% if not product.stock %}disabled{% endif %}>Добавить в корзину</button>
+        </div>
+      </form>
+      <form method="post" action="{% url 'shop:fav_toggle' request.store.slug product.id %}" data-fav>
+        {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button class="btn btn--ghost fav-text{% if product.id in favs %} is-on{% endif %}">♡ В избранное</button>
+      </form>
+
+      <p class="pdp__desc">{{ product.description }}</p>
+
+      {% if product.specs %}
+      <dl class="specs">
+        {% for k, v in product.specs.items %}<div><dt>{{ k }}</dt><dd>{{ v }}</dd></div>{% endfor %}
+      </dl>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if related %}
+  <div class="section">
+    <div class="section__head"><h2>Похожие товары</h2></div>
+    <div class="grid">{% for p in related %}{% include "shop/_card.html" %}{% endfor %}</div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

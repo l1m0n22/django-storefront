@@ -1,0 +1,55 @@
+{% extends "shop/base.html" %}
+{% block content %}
+<section class="hero">
+  <div class="wrap hero__grid">
+    <div class="hero__text">
+      <p class="eyebrow">{% for c in categories|slice:":3" %}{{ c.name }}{% if not forloop.last %} · {% endif %}{% endfor %}</p>
+      <h1>{{ request.store.tagline }}</h1>
+      <p class="lead">{{ request.store.description }}</p>
+      <div class="hero__cta">
+        <a class="btn btn--lg" href="{% url 'shop:catalog' request.store.slug %}">Смотреть каталог</a>
+        <a class="btn btn--lg btn--ghost" href="{% url 'shop:catalog' request.store.slug %}?sale=1">Распродажа</a>
+      </div>
+    </div>
+    <div class="hero__art" aria-hidden="true">
+      {% for p in hits|slice:":3" %}<div class="ph hero__tile" style="--h: {{ p.hue }}"><span class="ph__brand">{{ p.brand|default:p.name }}</span><span class="ph__name">{{ p.name }}</span></div>{% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="wrap section">
+  <div class="cats">
+    {% for c in categories %}
+      <a class="cat" href="{% url 'shop:catalog' request.store.slug %}?cat={{ c.slug }}">
+        <span class="cat__name">{{ c.name }}</span><span class="cat__n">{{ c.n }} товаров</span>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+
+{% if new_products %}
+<section class="wrap section">
+  <div class="section__head"><h2>Новинки</h2><a href="{% url 'shop:catalog' request.store.slug %}?sort=new">Все новинки →</a></div>
+  <div class="grid">{% for p in new_products %}{% include "shop/_card.html" %}{% endfor %}</div>
+</section>
+{% endif %}
+
+<section class="banner">
+  <div class="wrap banner__row">
+    <div><h2>−10% на первый заказ</h2><p>Введите промокод в корзине. Доставка бесплатно от 5 000 ₽.</p></div>
+    <code class="banner__code">WELCOME10</code>
+  </div>
+</section>
+
+<section class="wrap section">
+  <div class="section__head"><h2>Хиты продаж</h2><a href="{% url 'shop:catalog' request.store.slug %}">Весь каталог →</a></div>
+  <div class="grid">{% for p in hits %}{% include "shop/_card.html" %}{% endfor %}</div>
+</section>
+
+{% if sale %}
+<section class="wrap section">
+  <div class="section__head"><h2>Со скидкой</h2><a href="{% url 'shop:catalog' request.store.slug %}?sale=1">Все скидки →</a></div>
+  <div class="grid">{% for p in sale %}{% include "shop/_card.html" %}{% endfor %}</div>
+</section>
+{% endif %}
+{% endblock %}

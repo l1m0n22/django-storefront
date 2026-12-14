@@ -1,0 +1,64 @@
+{% load static %}<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ request.store.name }} — {{ request.store.tagline }}{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;700;800&family=Fraunces:opsz,wght@9..144,500;9..144,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/shop.css' %}">
+</head>
+<body class="theme-{{ request.store.theme }}">
+  <div class="topline">
+    <span>Бесплатная доставка от 5 000 ₽</span>
+    <span>Промокод <b>WELCOME10</b> — скидка 10%</span>
+    <a href="{% url 'shop:index' %}">← все магазины</a>
+  </div>
+
+  <header class="header">
+    <div class="wrap header__row">
+      <a class="logo" href="{% url 'shop:store_home' request.store.slug %}">{{ request.store.name }}</a>
+      <nav class="nav">
+        <a href="{% url 'shop:catalog' request.store.slug %}">Каталог</a>
+        {% for c in request.store.categories.all|slice:":4" %}
+          <a href="{% url 'shop:catalog' request.store.slug %}?cat={{ c.slug }}">{{ c.name }}</a>
+        {% endfor %}
+        <a href="{% url 'shop:catalog' request.store.slug %}?sale=1" class="nav__sale">Скидки</a>
+      </nav>
+      <form class="search" action="{% url 'shop:catalog' request.store.slug %}">
+        <input name="q" placeholder="Поиск" value="{{ f.q|default:'' }}" aria-label="Поиск">
+      </form>
+      <div class="icons">
+        <a href="{% url 'shop:favorites' request.store.slug %}" class="icon" aria-label="Избранное">
+          <svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.3 2.4.7-1.2 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>
+          <span class="badge" data-fav-count {% if not fav_count %}hidden{% endif %}>{{ fav_count }}</span>
+        </a>
+        <a href="{% url 'shop:cart' request.store.slug %}" class="icon" aria-label="Корзина">
+          <svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 2-1.5L21 8H6.2"/><circle cx="10" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg>
+          <span class="badge" data-cart-count {% if not cart_count %}hidden{% endif %}>{{ cart_count }}</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>{% block content %}{% endblock %}</main>
+
+  <footer class="footer">
+    <div class="wrap footer__grid">
+      <div>
+        <div class="logo">{{ request.store.name }}</div>
+        <p>{{ request.store.tagline }}</p>
+      </div>
+      <div><h4>Покупателям</h4><a href="#">Доставка и оплата</a><a href="#">Возврат</a><a href="#">Гарантия</a></div>
+      <div><h4>Компания</h4><a href="#">О нас</a><a href="#">Контакты</a><a href="/admin/">Админка</a></div>
+      <div><h4>Демо-проект</h4><p class="muted">Django 6 · сессионная корзина · промокоды · заказы со списанием остатков</p></div>
+    </div>
+  </footer>
+
+  <div class="toasts" id="toasts">
+    {% for m in messages %}<div class="toast toast--{{ m.tags }}">{{ m }}</div>{% endfor %}
+  </div>
+  <script src="{% static 'js/shop.js' %}" defer></script>
+</body>
+</html>

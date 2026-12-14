@@ -1,0 +1,40 @@
+{% load shop_extras %}
+<article class="card">
+  <a href="{{ p.get_absolute_url }}" class="card__media">
+    {% if p.image %}
+      <img src="{{ p.image.url }}" alt="{{ p.name }}" loading="lazy">
+    {% else %}
+      <div class="ph" style="--h: {{ p.hue }}"><span class="ph__brand">{{ p.brand|default:p.name|initials }}</span><span class="ph__name">{{ p.category.name }}</span></div>
+    {% endif %}
+    <div class="tags">
+      {% if p.is_new %}<span class="tag tag--new">New</span>{% endif %}
+      {% if p.discount_percent %}<span class="tag tag--sale">−{{ p.discount_percent }}%</span>{% endif %}
+    </div>
+  </a>
+  <form method="post" action="{% url 'shop:fav_toggle' p.store.slug p.id %}" class="card__fav" data-fav>
+    {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <button type="submit" class="fav{% if p.id in favs %} is-on{% endif %}" aria-label="В избранное">
+      <svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.3 2.4.7-1.2 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>
+    </button>
+  </form>
+  <div class="card__body">
+    {% if p.brand %}<div class="card__brand">{{ p.brand }}</div>{% endif %}
+    <a href="{{ p.get_absolute_url }}" class="card__name">{{ p.name }}</a>
+    <div class="card__foot">
+      <div class="price">
+        <span class="price__now">{{ p.price|rub }}</span>
+        {% if p.old_price %}<s class="price__old">{{ p.old_price|rub }}</s>{% endif %}
+      </div>
+      {% if p.size_list %}
+        <a href="{{ p.get_absolute_url }}" class="btn btn--sm btn--ghost">Размер</a>
+      {% elif p.stock %}
+        <form method="post" action="{% url 'shop:cart_add' p.store.slug p.id %}" data-cart>
+          {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <button class="btn btn--sm">В корзину</button>
+        </form>
+      {% else %}
+        <span class="muted">Нет в наличии</span>
+      {% endif %}
+    </div>
+  </div>
+</article>

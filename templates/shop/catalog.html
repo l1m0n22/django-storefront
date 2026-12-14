@@ -1,0 +1,68 @@
+{% extends "shop/base.html" %}
+{% block title %}Каталог — {{ request.store.name }}{% endblock %}
+{% block content %}
+<div class="wrap section">
+  <div class="crumbs"><a href="{% url 'shop:store_home' request.store.slug %}">Главная</a> / Каталог</div>
+  <div class="section__head">
+    <h1>{% if f.q %}Поиск: «{{ f.q }}»{% else %}Каталог{% endif %}</h1>
+    <span class="muted">{{ page.paginator.count }} товаров</span>
+  </div>
+
+  <div class="catalog">
+    <form class="filters" method="get" id="filters">
+      {% if f.q %}<input type="hidden" name="q" value="{{ f.q }}">{% endif %}
+      <div class="filters__block">
+        <h4>Категория</h4>
+        <label class="chk"><input type="radio" name="cat" value="" {% if not f.cat %}checked{% endif %}> Все</label>
+        {% for c in categories %}
+          <label class="chk"><input type="radio" name="cat" value="{{ c.slug }}" {% if f.cat == c.slug %}checked{% endif %}> {{ c.name }}</label>
+        {% endfor %}
+      </div>
+      <div class="filters__block">
+        <h4>Цена, ₽</h4>
+        <div class="range">
+          <input type="number" name="min" placeholder="от {{ bounds.lo|default:0 }}" value="{{ f.min }}" min="0">
+          <input type="number" name="max" placeholder="до {{ bounds.hi|default:0 }}" value="{{ f.max }}" min="0">
+        </div>
+      </div>
+      {% if all_brands %}
+      <div class="filters__block">
+        <h4>Бренд</h4>
+        {% for b in all_brands %}
+          <label class="chk"><input type="checkbox" name="brand" value="{{ b }}" {% if b in f.brands %}checked{% endif %}> {{ b }}</label>
+        {% endfor %}
+      </div>
+      {% endif %}
+      <div class="filters__block">
+        <label class="chk"><input type="checkbox" name="sale" value="1" {% if f.sale %}checked{% endif %}> Только со скидкой</label>
+      </div>
+      <input type="hidden" name="sort" value="{{ f.sort }}">
+      <button class="btn btn--block">Применить</button>
+      <a class="btn btn--block btn--ghost" href="{% url 'shop:catalog' request.store.slug %}">Сбросить</a>
+    </form>
+
+    <div>
+      <div class="sortbar">
+        {% for key, label in sorts %}
+          <button form="filters" name="sort" value="{{ key }}" class="pill{% if f.sort == key %} is-on{% endif %}">{{ label }}</button>
+        {% endfor %}
+      </div>
+      {% if page.object_list %}
+        <div class="grid grid--3">{% for p in page %}{% include "shop/_card.html" %}{% endfor %}</div>
+      {% else %}
+        <div class="empty"><h3>Ничего не нашлось</h3><p>Попробуйте изменить фильтры.</p></div>
+      {% endif %}
+
+      {% if page.has_other_pages %}
+      <nav class="pager">
+        {% if page.has_previous %}<a href="?{{ querystring }}&page={{ page.previous_page_number }}">←</a>{% endif %}
+        {% for n in page.paginator.page_range %}
+          <a href="?{{ querystring }}&page={{ n }}" {% if n == page.number %}class="is-on"{% endif %}>{{ n }}</a>
+        {% endfor %}
+        {% if page.has_next %}<a href="?{{ querystring }}&page={{ page.next_page_number }}">→</a>{% endif %}
+      </nav>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "shop/base.html" %}
+{% load shop_extras %}
+{% block title %}Заказ {{ order.number }} — {{ request.store.name }}{% endblock %}
+{% block content %}
+<div class="wrap section done">
+  <div class="done__mark">✓</div>
+  <h1>Спасибо, {{ order.name }}!</h1>
+  <p class="lead">Заказ <b>№ {{ order.number }}</b> принят. Мы позвоним на {{ order.phone }} для подтверждения.</p>
+  <div class="summary done__box">
+    {% for i in order.items.all %}
+      <div class="mini"><span>{{ i.name }}{% if i.size %} ({{ i.size }}){% endif %} × {{ i.qty }}</span><b>{{ i.line_total|rub }}</b></div>
+    {% endfor %}
+    <dl class="summary__rows">
+      {% if order.discount %}<div class="accent"><dt>Скидка {{ order.promo }}</dt><dd>−{{ order.discount|rub }}</dd></div>{% endif %}
+      <div><dt>{{ order.get_delivery_display }}</dt><dd>{% if order.delivery_price %}{{ order.delivery_price|rub }}{% else %}бесплатно{% endif %}</dd></div>
+      <div class="summary__total"><dt>Итого</dt><dd>{{ order.total|rub }}</dd></div>
+    </dl>
+  </div>
+  <a class="btn btn--lg" href="{% url 'shop:catalog' request.store.slug %}">Продолжить покупки</a>
+</div>
+{% endblock %}

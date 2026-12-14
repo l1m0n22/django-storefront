@@ -1,0 +1,41 @@
+{% extends "shop/base.html" %}
+{% load shop_extras %}
+{% block title %}Оформление заказа — {{ request.store.name }}{% endblock %}
+{% block content %}
+<div class="wrap section">
+  <h1>Оформление заказа</h1>
+  <div class="cart">
+    <form method="post" class="checkout" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="err">{{ form.non_field_errors }}</div>{% endif %}
+      <fieldset>
+        <legend>Контакты</legend>
+        {% for field in form %}{% if field.name in "name phone email" %}
+          <label class="field">{{ field.label }}{{ field }}{% for e in field.errors %}<span class="err">{{ e }}</span>{% endfor %}</label>
+        {% endif %}{% endfor %}
+      </fieldset>
+      <fieldset>
+        <legend>Доставка</legend>
+        <div class="radios">{% for r in form.delivery %}<label class="radio">{{ r.tag }}<span>{{ r.choice_label }}{% if r.data.value == "courier" %} — 390 ₽, бесплатно от 5 000 ₽{% else %} — бесплатно, сегодня{% endif %}</span></label>{% endfor %}</div>
+        <label class="field" data-address>{{ form.address.label }}{{ form.address }}{% for e in form.address.errors %}<span class="err">{{ e }}</span>{% endfor %}</label>
+        <label class="field">{{ form.comment.label }}{{ form.comment }}</label>
+      </fieldset>
+      <button class="btn btn--lg btn--block">Подтвердить заказ на {{ t.total|rub }}</button>
+      <p class="muted small">Оплата при получении. Это демо — деньги не списываются.</p>
+    </form>
+
+    <aside class="summary">
+      <h3>Ваш заказ</h3>
+      {% for l in lines %}
+        <div class="mini"><span>{{ l.product.name }}{% if l.size %} ({{ l.size }}){% endif %} × {{ l.qty }}</span><b>{{ l.total|rub }}</b></div>
+      {% endfor %}
+      <dl class="summary__rows">
+        <div><dt>Товары</dt><dd>{{ t.subtotal|rub }}</dd></div>
+        {% if t.discount %}<div class="accent"><dt>Скидка</dt><dd>−{{ t.discount|rub }}</dd></div>{% endif %}
+        <div><dt>Доставка</dt><dd>{% if t.delivery %}{{ t.delivery|rub }}{% else %}бесплатно{% endif %}</dd></div>
+        <div class="summary__total"><dt>Итого</dt><dd>{{ t.total|rub }}</dd></div>
+      </dl>
+    </aside>
+  </div>
+</div>
+{% endblock %}

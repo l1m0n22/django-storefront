@@ -1,0 +1,53 @@
+{% extends "shop/base.html" %}
+{% load shop_extras %}
+{% block title %}Корзина — {{ request.store.name }}{% endblock %}
+{% block content %}
+<div class="wrap section">
+  <h1>Корзина</h1>
+  {% if lines %}
+  <div class="cart">
+    <div class="cart__lines">
+      {% for l in lines %}
+      <div class="line">
+        <a href="{{ l.product.get_absolute_url }}" class="ph line__ph" style="--h: {{ l.product.hue }}"><span class="ph__brand">{{ l.product.brand|default:l.product.name|initials }}</span></a>
+        <div class="line__info">
+          <a href="{{ l.product.get_absolute_url }}" class="line__name">{{ l.product.name }}</a>
+          <div class="muted">{% if l.size %}Размер {{ l.size }} · {% endif %}{{ l.product.price|rub }} / шт.</div>
+        </div>
+        <form method="post" action="{% url 'shop:cart_update' request.store.slug %}" class="stepper">
+          {% csrf_token %}<input type="hidden" name="key" value="{{ l.key }}">
+          <button name="action" value="dec" aria-label="Меньше">−</button>
+          <span>{{ l.qty }}</span>
+          <button name="action" value="inc" aria-label="Больше" {% if l.qty >= l.product.stock %}disabled{% endif %}>+</button>
+        </form>
+        <div class="line__total">{{ l.total|rub }}</div>
+        <form method="post" action="{% url 'shop:cart_update' request.store.slug %}">
+          {% csrf_token %}<input type="hidden" name="key" value="{{ l.key }}">
+          <button name="action" value="remove" class="line__rm" aria-label="Удалить">✕</button>
+        </form>
+      </div>
+      {% endfor %}
+    </div>
+
+    <aside class="summary">
+      <form method="post" action="{% url 'shop:cart_promo' request.store.slug %}" class="promo">
+        {% csrf_token %}
+        <input name="code" placeholder="Промокод" value="{{ t.promo.code|default:'' }}">
+        <button class="btn btn--ghost">OK</button>
+      </form>
+      <dl class="summary__rows">
+        <div><dt>Товары</dt><dd>{{ t.subtotal|rub }}</dd></div>
+        {% if t.discount %}<div class="accent"><dt>Скидка {{ t.promo.code }}</dt><dd>−{{ t.discount|rub }}</dd></div>{% endif %}
+        <div><dt>Доставка курьером</dt><dd>{% if t.delivery %}{{ t.delivery|rub }}{% else %}бесплатно{% endif %}</dd></div>
+        <div class="summary__total"><dt>Итого</dt><dd>{{ t.total|rub }}</dd></div>
+      </dl>
+      {% if t.free_left %}<p class="muted small">Ещё {{ t.free_left|rub }} до бесплатной доставки</p>{% endif %}
+      <a class="btn btn--lg btn--block" href="{% url 'shop:checkout' request.store.slug %}">Оформить заказ</a>
+    </aside>
+  </div>
+  {% else %}
+    <div class="empty"><h3>Корзина пуста</h3><p>Загляните в каталог — там много интересного.</p>
+      <a class="btn" href="{% url 'shop:catalog' request.store.slug %}">В каталог</a></div>
+  {% endif %}
+</div>
+{% endblock %}
