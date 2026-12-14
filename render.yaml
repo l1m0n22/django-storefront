@@ -1,0 +1,17 @@
+# Деплой на Render: New → Blueprint → выбрать этот репозиторий
+services:
+  - type: web
+    name: django-storefront
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
+    # SQLite на бесплатном тарифе сбрасывается при перезапуске,
+    # поэтому база создаётся и заполняется демо-данными при каждом старте
+    startCommand: python manage.py migrate --noinput && python manage.py seed_demo && gunicorn config.wsgi --bind 0.0.0.0:$PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
